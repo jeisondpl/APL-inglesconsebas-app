@@ -106,6 +106,22 @@ describe('useSacudida (CA5, CA18)', () => {
     expect(result.current.reducido).toBe(false);
   });
 
+  it('ningún golpe pasa `easing: undefined` (cerraba la app con un PIN incorrecto)', async () => {
+    const tiempo = jest.spyOn(Reanimated, 'withTiming');
+    const { result } = await renderHook(() => useSacudida());
+    await act(() => result.current.sacudir());
+    const configs = tiempo.mock.calls.map(
+      ([, config]) => (config ?? {}) as Record<string, unknown>,
+    );
+    expect(configs).toHaveLength(GOLPES_SACUDIDA.length);
+    for (const config of configs) {
+      if ('easing' in config) {
+        expect(typeof config.easing).toBe('function');
+      }
+    }
+    expect(typeof configs[configs.length - 1].easing).toBe('function');
+  });
+
   it('con reduce-motion no sacude', async () => {
     conMovimientoReducido();
     const secuencia = jest.spyOn(Reanimated, 'withSequence');
