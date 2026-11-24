@@ -28,14 +28,16 @@ export function useSacudida(): ISacudida {
     if (reducido) {
       return;
     }
+    // Solo el último golpe lleva curva propia. Los demás NO pasan `easing`: un `easing: undefined`
+    // explícito pisa la curva por defecto de Reanimated y el worklet falla («undefined is not a
+    // function»), lo que cerraba la app al equivocarse de PIN. Jest no lo ve (Reanimated simulado).
     const golpes = GOLPES_SACUDIDA.map((destino, i) =>
-      withTiming(destino, {
-        duration: duraciones.golpeSacudida,
-        easing:
-          i === GOLPES_SACUDIDA.length - 1
-            ? Easing.out(Easing.quad)
-            : undefined,
-      }),
+      i === GOLPES_SACUDIDA.length - 1
+        ? withTiming(destino, {
+            duration: duraciones.golpeSacudida,
+            easing: Easing.out(Easing.quad),
+          })
+        : withTiming(destino, { duration: duraciones.golpeSacudida }),
     );
     x.value = withSequence(...golpes);
   }, [reducido, x]);
