@@ -222,7 +222,8 @@ La infraestructura transforma la respuesta cruda (HTTP, nativa o local) a `HttpR
    0.13.1, F1-04), que exige la arquitectura nueva. `react-native-worklets/plugin` va el último en
    `babel.config.js`; al cambiar Babel se reinicia Metro con `--reset-cache`. En Jest se usan los
    mocks oficiales (`jest.setup.ts`). Las piezas de movimiento comunes viven en
-   `src/shared/movimiento`. **Pendiente sin Mac**: `pod install`.
+   `src/shared/movimiento`. En iOS, `pod install` hecho y compilan (2026-12-04); falta revisar las
+   animaciones en iOS.
 
 ## 10. Android
 
@@ -233,8 +234,14 @@ La infraestructura transforma la respuesta cruda (HTTP, nativa o local) a `HttpR
 
 ## 11. iOS
 
-- El `Podfile` fija la versión mínima de iOS. `use_frameworks!` solo se usa si un SDK lo exige, y se documenta cuál.
-- Hay schemes con `.xcconfig` por entorno. Después de `pod install` se versiona `Podfile.lock`.
+- El `Podfile` fija la versión mínima de iOS (15.1). `use_frameworks!` solo se usa si un SDK lo exige, y se documenta cuál:
+  hoy va con enlace **dinámico** porque React Native Firebase 27 trae Firebase por Swift Package Manager
+  y el enlace estático duplica símbolos. El `post_install` sube a 15.1 los pods que piden menos (Xcode 27
+  los rechaza) y añade a `react-native-image-picker` los frameworks que su podspec no declara. Ver
+  [`IOS-MAC.md`](IOS-MAC.md), paso 3.
+- Hay schemes con `.xcconfig` por entorno. Después de `pod install` se versionan `Podfile.lock`, `Gemfile.lock` y los `Package.resolved` de SPM.
+- Estado (2026-12-04): compila y arranca en el simulador. Pendiente: firma con el Team ID de la S.A.S.,
+  IPA para TestFlight, push y Google Sign-In en iOS.
 - Los permisos van en `Info.plist`, con textos en español. Las capabilities se declaran explícitamente.
 
 ## 12. Integrar un SDK nativo
