@@ -4,7 +4,7 @@ App móvil de la academia *Inglés con Sebas* para estudiantes, profes y admin. 
 
 **Antes de escribir código, lee [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md)**: capas, convenciones y la regla de proponer antes de implementar.
 
-> **Si esta sesión corre en macOS**, empieza por [`docs/IOS-MAC.md`](docs/IOS-MAC.md): traspaso desde Windows (2026-12-04) para la primera build de iOS y la IPA para Sebas.
+> **Si esta sesión corre en macOS**, empieza por [`docs/IOS-MAC.md`](docs/IOS-MAC.md): traspaso desde Windows (2026-12-04) para la primera build de iOS y la IPA para Sebas. La app ya compila y arranca en el simulador; falta firmar y la IPA.
 
 ## Cómo se trabaja: `/feature`
 
@@ -54,7 +54,7 @@ Ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
   - `navigation/PantallaInicioAdmin.tsx`: inicio del admin (F1-04, 1.19) con el módulo `admin`: alertas, asistencias por marcar y cumpleaños. Estudiante y profe tienen sus pestañas (F1-05, F1-07).
 - **`src/shared/lib/`**: `HttpResponse`, `api.ts` (`crearClienteApi`, nunca lanza), `entorno.ts` (`leerEntorno` puro + `entorno`), `notify.ts` (única puerta a los toasts), `utils.ts` y `textos.ts`.
 - **Tests**: `jest.setup.ts` mockea `react-native-config` (`API_URL` local y `APP_ENV=dev`), `react-native-safe-area-context`, `react-native-toast-message` (`Toast.show`/`hide` son `jest.fn`) y `react-native-bootsplash` (`hide` resuelve). `react-native-svg` se renderiza sin mock. Lo que use `useTema` se monta dentro de `TemaProvider` (o de `Providers`). `transformIgnorePatterns` incluye `react-native-*` y `@react-navigation`.
-- **Pasos nativos hechos**: `MainActivity.kt` asigna `RNScreensFragmentFactory` antes de `super.onCreate` (react-native-screens). **Pendiente sin Mac**: `pod install` para `react-native-screens` y `react-native-safe-area-context` (y los de F1-01b), y versionar `Podfile.lock`.
+- **Pasos nativos hechos**: `MainActivity.kt` asigna `RNScreensFragmentFactory` antes de `super.onCreate` (react-native-screens). iOS: `pod install` hecho y `Podfile.lock` versionado (ver «iOS» abajo).
 
 ## Sistema de diseño y marca (F1-01b)
 
@@ -65,7 +65,7 @@ Ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
 - **Fuentes** en `assets/fuentes` (licencias en `assets/licencias` para que `react-native-asset` no las copie; la de Nohemi está copiada del propio archivo porque el kit no la trae): el archivo se llama como su nombre PostScript y `fontFamily` usa ese nombre; nunca `fontWeight`. Se enlazan con `npx react-native-asset` (`react-native.config.js`).
 - **Logo, ícono y splash** salen de `assets/marca/logo.json`, que extrae `python scripts/extraer-logo-kit.py` (PyMuPDF) de los PDF del kit: logo principal (`Marca`) e isotipo (`LogoMarca`). Luego `npm run marca:logo` → `marca:iconos` (isotipo) → `marca:splash` (logo principal), todos idempotentes. Su salida se versiona y no se edita a mano (lista en el README).
 - **Splash**: `react-native-bootsplash` solo en ejecución (`BootTheme`, `RNBootSplash.init`, `initWithStoryboard`, `hide`). Los recursos claro y oscuro los genera `scripts/generar-splash.mjs`, no el CLI (su modo oscuro es de pago). Se oculta con `SplashPort` (`useNative('splash')`) en el `onReady` de la navegación.
-- **Pasos nativos hechos**: Android `BootTheme`, la Activity con `@style/BootTheme` y `RNBootSplash.init` tras `RNScreensFragmentFactory`; iOS `SceneDelegate.customize`, `UILaunchStoryboardName=BootSplash`, `Colors.xcassets` y `BootSplash.storyboard` en el pbxproj y `UIAppFonts`. **Pendiente sin Mac**: `pod install` (bootsplash y svg), compilar iOS y versionar `Podfile.lock`.
+- **Pasos nativos hechos**: Android `BootTheme`, la Activity con `@style/BootTheme` y `RNBootSplash.init` tras `RNScreensFragmentFactory`; iOS `SceneDelegate.customize`, `UILaunchStoryboardName=BootSplash`, `Colors.xcassets` y `BootSplash.storyboard` en el pbxproj y `UIAppFonts`. iOS compilado en el simulador (2026-12-04): el splash se oculta al cargar y las fuentes cargan.
 
 ## Sesión (F1-03)
 
@@ -77,7 +77,7 @@ Ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
   - App, con `rutaInicioPorRol(rol)`.
 - **Tests**: `crearDependenciasDePrueba()` (`src/app/di/dependenciasDePrueba.ts`) da un contenedor sin red ni nativos: `crearMemoriaSesionRepository` (usuarios del seed; `tokenMemoria('ana')` sirve para sesiones guardadas), un almacén en memoria y splash y enlaces falsos. `jest.setup.ts` mockea `react-native-keychain` con un `Map`.
 - **Fuera de alcance** (F1-03b): biometría (1.13), perfil, cambio de PIN y guardar el tema (1.14), sin conexión (1.15), abrir en la web (1.16) y validar al volver a primer plano.
-- **Probar en el teléfono por USB**: `.env.dispositivo` + `adb reverse tcp:8080 tcp:8080` (pasos en el README). **Pendiente sin Mac**: `pod install` de `react-native-keychain`.
+- **Probar en el teléfono por USB**: `.env.dispositivo` + `adb reverse tcp:8080 tcp:8080` (pasos en el README). En iOS, `react-native-keychain` ya está instalado; falta probar que la sesión sobrevive a reabrir.
 
 ## Animaciones (F1-04)
 
@@ -87,7 +87,7 @@ Ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
 - **Tests**: `jest.setup.ts` usa los mocks oficiales de reanimated y worklets. Las animaciones
   resuelven al instante y `Animated.View` es un `View`; `useReducedMotion` devuelve `false` (se
   espía para probar reduce-motion).
-- **Pendiente sin Mac**: `pod install` de reanimated y worklets.
+- iOS: reanimated y worklets compilan (`pod install` hecho); falta revisar sus animaciones en iOS.
 
 ## Onboarding (EXT-01)
 
@@ -160,3 +160,16 @@ Ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
 - **Sin conexión** (`src/app/di/apiConCache.ts`): cada GET correcto se guarda en disco por persona (`CacheLocalPort`) y, sin red, se responde con lo guardado; `BannerConexion` avisa. No se guardan `auth.php`, el sondeo del chat ni `view=media`; se borra al cerrar sesión.
 - **Admin** (`admin`): inicio con `alerts` (incluye `cumples`) y `pending_attendance_admin`.
 - **Compilar en Windows con librerías Nitro/Firebase**: desde una unidad `subst` y con `org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1536m` en `~/.gradle/gradle.properties` (se quita después).
+
+## iOS (2026-12-04)
+
+- **Compila y arranca en el simulador** con Xcode 27.2 en macOS 27 (commits `71c1edc` y `3455e05`,
+  rama `chore/ios-mac`). Detalle y pasos en [`docs/IOS-MAC.md`](docs/IOS-MAC.md).
+- **`Podfile`**: frameworks **dinámicos** (React Native Firebase 27 trae Firebase por SPM y el enlace
+  estático duplica símbolos); el `post_install` sube a iOS 15.1 los pods que piden menos (Xcode 27 los
+  rechaza) y enlaza `MobileCoreServices` y `UniformTypeIdentifiers` en `react-native-image-picker`.
+- En Xcode 27 el simulador se llama **DeviceHub**. Ruby y CocoaPods van con `bundle exec` (Ruby de
+  Homebrew); `Gemfile.lock`, `Podfile.lock` y los `Package.resolved` se versionan.
+- **Pendiente**: revisar en iOS login y Keychain, Face ID, chat con foto y nota de voz, animaciones y
+  tema oscuro; firmar con la cuenta Apple Developer de la S.A.S. (Team ID) y subir la IPA a TestFlight;
+  push en iOS (`GoogleService-Info.plist`, APNs) y Google Sign-In en iOS (`GOOGLE_IOS_CLIENT_ID`).
