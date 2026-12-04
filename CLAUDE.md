@@ -4,6 +4,8 @@ App móvil de la academia *Inglés con Sebas* para estudiantes, profes y admin. 
 
 **Antes de escribir código, lee [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md)**: capas, convenciones y la regla de proponer antes de implementar.
 
+> **Si esta sesión corre en macOS**, empieza por [`docs/IOS-MAC.md`](docs/IOS-MAC.md): traspaso desde Windows (2026-12-04) para la primera build de iOS y la IPA para Sebas.
+
 ## Cómo se trabaja: `/feature`
 
 Cada punto de la app se construye con la skill **`/feature <código de tarjeta>`** (`.claude/skills/feature/SKILL.md`). Encadena a cinco subagentes de `.claude/agents/` con funciones separadas. Las reglas y las puertas están en [`docs/CALIDAD.md`](docs/CALIDAD.md).
