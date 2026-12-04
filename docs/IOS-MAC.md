@@ -13,14 +13,22 @@ iOS (splash, fuentes, `SceneDelegate`, permisos de `Info.plist`) están escritos
 
 ## Estado al 2026-12-04
 
+- **La app ya compila y arranca en el simulador de iOS** (Mac con macOS 27.2.1, Xcode 27.2, iPhone 18
+  Pro con iOS 27.2). Commits `71c1edc` (`Gemfile.lock`) y `3455e05` (`pod install`, `Podfile.lock`,
+  workspace y los arreglos del paso 3), subidos a `origin/chore/ios-mac`. Abre en la bienvenida (O1)
+  con el tema claro y las fuentes de la marca.
 - **Rama**: `chore/ios-mac`. Sale de `fix/hallazgos-moto-g77`, que tiene 2 commits que aún no están en
   `main`: `cfc6504` (un PIN incorrecto ya no cierra la app) y `e9de203` (ignorar credenciales de
   Firebase). Compila desde esta rama, no desde `main`.
 - **Backend**: la app va contra la copia de Leap en el VPS, `https://api-sebas.alojateconlivic.com/api`.
   No usar producción (Hostinger de Sebas). Ahí corre el seed de prueba: `yggodguz`/`2905` (admin),
   `meli`/`1111` (profe), `ana`/`1234` (estudiante).
-- **Cuenta de Apple**: **sin definir**. La tarjeta APP-01 del tablero #4 (D-U-N-S y Apple Developer de
-  INGLÉS CON SEBAS S.A.S.) seguía pendiente el 30-nov. Es lo primero que hay que preguntar (paso 0).
+- **Cuenta de Apple**: se eligió la **ruta A (TestFlight con la cuenta de la S.A.S.)**. Falta confirmar
+  que la cuenta Apple Developer de INGLÉS CON SEBAS S.A.S. está activa (tarjeta APP-01 del tablero #4,
+  pendiente el 30-nov) y conseguir su Team ID. Hasta entonces no se puede firmar (paso 5).
+- **Por revisar del paso 4**: login contra el VPS y sesión tras reabrir (Keychain), Face ID, chat con
+  foto y nota de voz, animaciones del teclado del PIN y tema oscuro. Ya visto: arranca, el splash se
+  oculta al cargar la navegación, las fuentes Nohemi y DM Sans cargan y el onboarding se ve bien.
 - **Push en iOS**: no hay `GoogleService-Info.plist` ni clave APNs. La app arranca igual, sin push
   (`FirebasePushAdapter` responde `no_disponible`). La primera build va sin push.
 - **Google Sign-In**: sin client IDs el botón no aparece. No hay nada que hacer para la primera build.
@@ -42,8 +50,16 @@ usa un sufijo solo para pruebas, por ejemplo `com.inglesconsebas.app.pruebas`, p
 ## Paso 1 · Preparar el Mac
 
 - **Xcode**: la versión que pidan las release notes de React Native 0.88.1. Abrirlo una vez, aceptar la
-  licencia e instalar la plataforma iOS y un simulador.
-- **Node ≥ 22.11**, **Ruby** con `bundler` (el `Gemfile` fija CocoaPods) y Watchman (opcional).
+  licencia e instalar la plataforma iOS y un simulador. Se compiló con **Xcode 27.2**, que pide macOS
+  26.6 o superior (el Mac se actualizó a macOS 27.2.1). Si la App Store da error al iniciar sesión, se
+  baja el `.xip` de developer.apple.com/download/all. Tras instalarlo, `sudo xcode-select -s
+  /Applications/Xcode.app`; sin `sudo`, basta con `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+- **En Xcode 27 el simulador se llama DeviceHub** (`Xcode.app/Contents/Applications/DeviceHub.app`);
+  ya no hay `Simulator.app`. Ábrelo una vez para que registre la URL `devices://`, o `npm run ios`
+  falla con `No application knows how to open URL devices://…`.
+- **Node ≥ 22.11**, **Ruby** con `bundler` (el `Gemfile` fija CocoaPods) y Watchman (opcional). Con
+  Homebrew: `brew install node gh watchman ruby`. El Ruby del sistema (2.6) obliga a usar `sudo`; el de
+  Homebrew no entra solo en el PATH: `export PATH="/opt/homebrew/opt/ruby/bin:$PATH"`.
 - **GitHub**: el repo es de `jeisondpl`. `gh auth login` con esa cuenta. El cambio de cuenta que se
   hace en Windows (`apartamentoslivic-ai` ↔ `jeisondpl`) no aplica aquí, salvo que el Mac tenga otra
   cuenta activa.
@@ -81,24 +97,39 @@ bundle install
 bundle exec pod install
 ```
 
-- Es la primera vez: espera errores. El más probable es **React Native Firebase**, cuya documentación
-  pide en el `Podfile` `use_frameworks! :linkage => :static` y `$RNFirebaseAsStaticFramework = true`.
-  Hoy el `Podfile` solo activa frameworks con la variable `USE_FRAMEWORKS`. Si hace falta, déjalo fijo
-  en el `Podfile` y comprueba que reanimated, worklets, nitro-sound y el resto siguen compilando.
-- Si un pod exige un `IPHONEOS_DEPLOYMENT_TARGET` mayor que 15.1, súbelo y anótalo aquí.
-- Commitea `ios/Podfile.lock` (y el `Podfile` si cambió). `ios/Pods/` está ignorado.
+Ya está hecho (commit `3455e05`). Lo que hubo que resolver, todo en el `Podfile`:
+
+- **Frameworks dinámicos.** React Native Firebase 27 trae Firebase por **Swift Package Manager**
+  (Firebase dejó de publicar pods). Con enlace estático, cada pod de RNFB embebe su propia copia y el
+  enlazado falla por símbolos duplicados; `$RNFirebaseDisableSPM` ya no se admite. Por eso el `Podfile`
+  usa `use_frameworks! :linkage => :dynamic` por defecto (`USE_FRAMEWORKS` aún puede forzar otro) y ya
+  no lleva `$RNFirebaseAsStaticFramework`. Ver https://rnfirebase.io/ios-spm. `FirebaseCore` se enlaza
+  por SPM en el target de la app y se versionan los `Package.resolved`.
+- **Deployment target mínimo 15.1 en todos los pods.** Xcode 27 rechaza los targets por debajo de
+  iOS 15 y varios pods aún declaran 9–12 (GoogleSignIn, AppAuth, GTMAppAuth, GTMSessionFetcher,
+  GoogleUtilities, PromisesObjC, PromisesSwift, react-native-image-picker…). El `post_install` los sube
+  a `min_ios_version_supported` (15.1).
+- **`react-native-image-picker` enlaza `MobileCoreServices` y `UniformTypeIdentifiers`.** Como framework
+  dinámico enlaza solo, y su podspec no declara los frameworks de los `UTType` (`kUTTypeImage`,
+  `UTTypeImage`…), que el SDK de iOS 27 ya no arrastra por UIKit. Se añaden con `OTHER_LDFLAGS` en el
+  `post_install`.
+- Se versionan `ios/Podfile.lock`, `Gemfile.lock`, `ios/InglesConSebas.xcworkspace` y los
+  `Package.resolved`. `ios/Pods/` y `vendor/bundle/` están ignorados.
+- Si `npm run ios` falla con un mensaje recortado, compila con `xcodebuild … build > log` y busca
+  `error:` y `Undefined symbols` en el log completo.
 
 ## Paso 4 · Compilar y probar en el simulador
 
 `npm run ios`, o abrir `ios/InglesConSebas.xcworkspace` (nunca el `.xcodeproj`).
 
-Lo que nunca se ha visto en iOS y hay que revisar:
+Lo que nunca se ha visto en iOS y hay que revisar (✅ = visto el 2026-12-04):
 
-- el splash (`BootSplash.storyboard`) y que se oculta al cargar la navegación;
-- las fuentes Nohemi y DM Sans (si salen las del sistema, revisa `UIAppFonts` y que el archivo se
+- ✅ el splash (`BootSplash.storyboard`) se oculta al cargar la navegación;
+- ✅ las fuentes Nohemi y DM Sans (si salen las del sistema, revisa `UIAppFonts` y que el archivo se
   llame como su nombre PostScript);
 - en el `project.pbxproj`, las referencias de las fuentes que `react-native-asset` dejó con
-  `fileEncoding = undefined` (pendiente de F1-01b): normalizarlas en Xcode;
+  `fileEncoding = undefined` (pendiente de F1-01b). `pod install` las reordenó pero siguen así; compilan
+  bien, se pueden normalizar en Xcode;
 - login con usuario y PIN contra el VPS, y que la sesión sobrevive a cerrar y abrir (Keychain);
 - Face ID (simulador: Features → Face ID → Enrolled);
 - chat con foto (cámara o galería) y nota de voz (micrófono, `react-native-nitro-sound`);
