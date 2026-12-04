@@ -7,7 +7,9 @@ La app Android se reparte a testers con **Firebase App Distribution**: cada test
 - AAB listo para Play;
 - puerta de calidad antes de compilar.
 
-iOS queda pendiente para F4: TestFlight necesita un Mac o un runner macOS.
+iOS se distribuirá por **TestFlight** con la cuenta Apple Developer de la S.A.S. (ruta A de
+[`IOS-MAC.md`](IOS-MAC.md)). Desde el 2026-12-04 la app compila y arranca en el simulador desde un
+Mac; falta firmar y subir la primera IPA.
 
 ## Flujo de una release
 
@@ -117,7 +119,13 @@ Pasos manuales, responsabilidad de Sebastián con apoyo de JEISON-DEV:
 
 ## Pendiente (F4)
 
-- **iOS**: TestFlight con `xcodebuild` en un runner macOS, o con EAS Build sobre el proyecto bare.
+- **iOS**:
+  - hecho (2026-12-04): `pod install`, `Podfile.lock` versionado y primera build en el simulador con
+    Xcode 27.2 (frameworks dinámicos por React Native Firebase; ver [`IOS-MAC.md`](IOS-MAC.md), paso 3);
+  - pendiente: cuenta Apple Developer de la S.A.S. activa y su Team ID en `DEVELOPMENT_TEAM`, archivar
+    y subir la IPA a TestFlight (paso 5), push en iOS (`GoogleService-Info.plist` y clave APNs) y
+    Google Sign-In en iOS (`GOOGLE_IOS_CLIENT_ID`);
+  - después: un workflow en `macos-latest` que suba a TestFlight, como `android-distribuir.yml`.
 - **Google Play**: subir el AAB, ficha de tienda, Play App Signing y prueba interna.
 - **R8/ProGuard**: activar `minifyEnabled` en release con las reglas de los SDK, y probarlo en un build release.
 - **Actualizaciones ligeras sin pasar por las tiendas**: valorar `expo-updates` en modo bare, que la propuesta comercial menciona.
