@@ -46,6 +46,8 @@ Las notas de una release por tag agrupan los commits `feat`, `fix` y `perf` desd
 
 Si falta cualquiera de ellos, el workflow se detiene en el primer paso y dice cuál.
 
+`API_URL` lleva siempre el `/api` final. Sin él, la app pide `https://servidor/auth.php`, recibe un 404 en HTML y el login solo dice «Ocurrió un error inesperado» con cualquier usuario. Eso pasó con el APK `0.1.0-6` (2026-12-14). El primer paso del workflow lo comprueba: exige el `/api` y que `auth.php` responda JSON.
+
 ## Puesta en marcha (una sola vez)
 
 1. **Firebase**:

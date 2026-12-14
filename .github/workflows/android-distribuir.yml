@@ -51,6 +51,25 @@ jobs:
             echo "::error::Faltan secrets/variables del repo: ${faltan[*]}. Ver docs/DISTRIBUCION.md."
             exit 1
           fi
+          # La app pide «<API_URL>/auth.php»: sin el /api final cada petición da un 404 en HTML y el
+          # login solo dice «Ocurrió un error inesperado» (APK 0.1.0-6, 2026-12-14).
+          url="${API_URL%/}"
+          case "$url" in
+            */api) ;;
+            *)
+              echo "::error::API_URL debe terminar en /api (p. ej. https://servidor/api). Ver docs/DISTRIBUCION.md."
+              exit 1
+              ;;
+          esac
+          # Leap responde JSON en auth.php (401 sin sesión): si llega HTML, la URL no es la de la API.
+          tipo=$(curl -s -o /dev/null -m 20 -w '%{content_type}' "$url/auth.php?action=me" || true)
+          case "$tipo" in
+            application/json*) ;;
+            *)
+              echo "::error::API_URL no responde como la API de Leap (auth.php devolvió «${tipo:-nada}»)."
+              exit 1
+              ;;
+          esac
 
       - uses: actions/setup-node@v4
         with:
