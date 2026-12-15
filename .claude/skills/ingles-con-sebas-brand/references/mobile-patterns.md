@@ -63,8 +63,10 @@ composición centrada, un solo acento verde.
   PostScript); en iOS también en `UIAppFonts`.
 - Splash: `react-native-bootsplash` con recursos generados (claro y oscuro); ícono = isotipo Corporate.
 - Barra de estado: contenido claro en tema oscuro y oscuro en claro.
-- iOS no está verificado en dispositivo (no hay Mac: `pod install` pendiente). Cualquier cambio visual
-  se valida en Android y se marca iOS como pendiente.
+- iOS compila y arranca en el simulador desde el 2026-12-04 (Xcode 27.2, simulador DeviceHub): el splash
+  se oculta bien y Nohemi y DM Sans cargan por su nombre PostScript. Aún no se ha probado en un iPhone
+  real ni se ha revisado el tema oscuro. Un cambio visual se valida en Android y, si hay Mac, también
+  en el simulador de iOS; si no, se marca iOS como pendiente.
 
 ## Imágenes y fotografía
 

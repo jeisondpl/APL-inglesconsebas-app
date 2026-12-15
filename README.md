@@ -17,7 +17,7 @@ npm start                   # Metro
 npm run android             # emulador o dispositivo Android
 ```
 
-En iOS, la primera vez y tras cada dependencia nativa nueva: `bundle install` y `bundle exec pod install` dentro de `ios/`; luego `npm run ios`.
+En iOS, la primera vez y tras cada dependencia nativa nueva: `bundle install` y `bundle exec pod install` dentro de `ios/`; luego `npm run ios`. Se compiló por primera vez el 2026-12-04 con Xcode 27.2, donde el simulador se llama DeviceHub. El `Podfile` usa frameworks dinámicos por React Native Firebase; los detalles y lo pendiente (firma, IPA para TestFlight, push y Google en iOS) están en [`docs/IOS-MAC.md`](docs/IOS-MAC.md).
 
 Comandos útiles:
 
@@ -121,9 +121,9 @@ Usuarios de prueba del Docker (`../docker/db/02-seed.sql`): `yggodguz`/`2905` (a
 |---|---|---|
 | `react-native-config` | Variables de `.env` | Recompilar tras cambiar `.env` |
 | `react-native-safe-area-context` | Insets (edge-to-edge obligatorio con targetSdk 36) | Ninguno (autolinking) |
-| `react-native-screens` | Pantallas nativas de native-stack | Android: `RNScreensFragmentFactory` en `MainActivity.kt` (hecho). iOS: `pod install` |
-| `react-native-bootsplash` 7.3.5 (MIT) | Splash nativo; se oculta en el `onReady` de la navegación vía `SplashPort` | Android: `BootTheme` en `styles.xml`, la Activity con `@style/BootTheme` y `RNBootSplash.init` en `MainActivity.kt` (hecho). iOS: `customize` en `SceneDelegate.swift` y `UILaunchStoryboardName=BootSplash` (hecho, sin compilar); `pod install` |
-| `react-native-svg` 15.16.1 | `LogoMarca` | iOS: `pod install` |
-| `react-native-keychain` 11.0.0 (MIT) | Guarda el token de sesión en Keychain (iOS) y Android Keystore detrás de `SecureStoragePort`. Sin permisos | Android: ninguno (autolinking; `allowBackup="false"` ya está). iOS: `pod install` (pendiente sin Mac). En iOS el Keychain sobrevive a la desinstalación |
+| `react-native-screens` | Pantallas nativas de native-stack | Android: `RNScreensFragmentFactory` en `MainActivity.kt` (hecho). iOS: `pod install` (hecho) |
+| `react-native-bootsplash` 7.3.5 (MIT) | Splash nativo; se oculta en el `onReady` de la navegación vía `SplashPort` | Android: `BootTheme` en `styles.xml`, la Activity con `@style/BootTheme` y `RNBootSplash.init` en `MainActivity.kt` (hecho). iOS: `customize` en `SceneDelegate.swift` y `UILaunchStoryboardName=BootSplash` (hecho y compilado; el splash se oculta al cargar) |
+| `react-native-svg` 15.16.1 | `LogoMarca` | iOS: `pod install` (hecho) |
+| `react-native-keychain` 11.0.0 (MIT) | Guarda el token de sesión en Keychain (iOS) y Android Keystore detrás de `SecureStoragePort`. Sin permisos | Android: ninguno (autolinking; `allowBackup="false"` ya está). iOS: `pod install` (hecho; falta probar que la sesión sobrevive a reabrir). En iOS el Keychain sobrevive a la desinstalación |
 
 Dependencias de desarrollo de los scripts de marca: `sharp` (rasterizar) y `react-native-asset` (enlazar fuentes). La extracción del kit usa Python con PyMuPDF (`pip install pymupdf`), solo en local.

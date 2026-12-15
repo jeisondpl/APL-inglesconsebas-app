@@ -26,8 +26,11 @@ guarda cada envío con una clave única: ni el cron ni un doble clic repiten un 
 - Al cerrar sesión, Leap revoca los dispositivos de esa sesión.
 - **Sin `android/app/google-services.json`** la app compila y arranca; el adaptador responde
   `no_disponible` y no se registra nada. El archivo está en `.gitignore`; en CI llega por el secret
-  `GOOGLE_SERVICES_JSON`. **iOS** pide además `GoogleService-Info.plist`, capacidad Push y la clave APNs,
-  más `pod install` (sin Mac, pendiente).
+  `GOOGLE_SERVICES_JSON`. **iOS**: `pod install` hecho y la app compila sin push (2026-12-04; React
+  Native Firebase 27 trae Firebase por SPM, así que el `Podfile` usa frameworks dinámicos). Pendiente:
+  `ios/GoogleService-Info.plist` (ignorado por git), capacidades Push Notifications y Background Modes ›
+  Remote notifications, la clave APNs y `FirebaseApp.configure()` en `AppDelegate.swift` solo si
+  existe el plist. Ver [`IOS-MAC.md`](IOS-MAC.md), «Después».
 
 ## Lo que falta de la cuenta de Firebase (lo da Sebas / el dueño del proyecto)
 

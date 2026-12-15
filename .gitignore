@@ -92,3 +92,6 @@ coverage/
 # Push (F2-03): configuración de Firebase de cada entorno (en CI llega por secret)
 android/app/google-services.json
 ios/GoogleService-Info.plist
+# Credenciales que no van en el repo (p. ej. la cuenta de servicio de Firebase que usa Leap)
+android/private/
+*firebase-adminsdk*.json
