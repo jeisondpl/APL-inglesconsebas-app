@@ -81,6 +81,10 @@
 	<string>Inglés con Sebas usa la cámara para que envíes fotos en el chat.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Inglés con Sebas accede a tus fotos para que envíes una en el chat.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Nohemi-Medium.otf</string>
