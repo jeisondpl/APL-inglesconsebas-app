@@ -140,6 +140,7 @@
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
+				F1B0C0302E00000000A1B2C3 /* [Firebase] Copiar GoogleService-Info.plist */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
 				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
@@ -213,6 +214,21 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		F1B0C0302E00000000A1B2C3 /* [Firebase] Copiar GoogleService-Info.plist */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[Firebase] Copiar GoogleService-Info.plist";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Push (F2-03): ios/GoogleService-Info.plist está ignorado por git. Si existe se copia al\n# paquete de la app; si no, la app compila y arranca sin push (AppDelegate no configura Firebase).\nset -eu\norigen=\"${PROJECT_DIR}/GoogleService-Info.plist\"\ndestino=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist\"\nif [ -f \"${origen}\" ]; then\n  cp \"${origen}\" \"${destino}\"\n  echo \"GoogleService-Info.plist copiado: push activo\"\nelse\n  rm -f \"${destino}\"\n  echo \"Sin ios/GoogleService-Info.plist: la app compila sin push\"\nfi\n";
+		};
 		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
