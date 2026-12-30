@@ -20,7 +20,7 @@ Sirve de referencia para el equipo y de contexto para asistentes de IA.
 | Identificador Android (`applicationId`) | `com.inglesconsebas.app`. Permanente. |
 | Bundle ID iOS | `com.inglesconsebas.app`. Permanente. |
 | Nombre interno RN / AppRegistry | `InglesConSebas` |
-| Dominios de negocio (módulos) | `sesion`, `cuenta`, `inicio`, `alertas`, `clases`, `mensajes`, `tareas`, `notificaciones` |
+| Dominios de negocio (módulos) | `sesion`, `onboarding` (bienvenida, EXT-01), `cuenta`, `inicio`, `alertas`, `clases`, `mensajes`, `tareas`, `notificaciones` |
 | API backend (URL por entorno) | dev: `http://10.0.2.2:8080/api` desde el emulador Android, o `http://localhost:8080/api` en iOS. Es el Docker de Leap. staging: no existe todavía. prod: `https://app.inglesconsebas.com/api`. |
 | SDK nativos a integrar | Almacenamiento seguro (Keychain/Keystore), biometría, push (FCM/APNs), grabación y reproducción de audio, selector de imágenes, conectividad |
 | Idioma de UI | `es-CO` |
@@ -218,6 +218,12 @@ La infraestructura transforma la respuesta cruda (HTTP, nativa o local) a `HttpR
 3. Las listas usan `FlatList` o `FlashList` con un `keyExtractor` estable. `useCallback` y `useMemo` se usan donde aporten.
 4. Hay tres entornos, `dev`, `staging` y `prod`, con variables propias y flavors o schemes nativos.
 5. Toda variable de entorno nueva se agrega a `.env.example` en el mismo cambio.
+6. Las animaciones usan **Reanimated 4** (`react-native-reanimated` 4.7.1 + `react-native-worklets`
+   0.13.1, F1-04), que exige la arquitectura nueva. `react-native-worklets/plugin` va el último en
+   `babel.config.js`; al cambiar Babel se reinicia Metro con `--reset-cache`. En Jest se usan los
+   mocks oficiales (`jest.setup.ts`). Las piezas de movimiento comunes viven en
+   `src/shared/movimiento`. En iOS, `pod install` hecho y compilan (2026-12-04); falta revisar las
+   animaciones en iOS.
 
 ## 10. Android
 
@@ -228,8 +234,14 @@ La infraestructura transforma la respuesta cruda (HTTP, nativa o local) a `HttpR
 
 ## 11. iOS
 
-- El `Podfile` fija la versión mínima de iOS. `use_frameworks!` solo se usa si un SDK lo exige, y se documenta cuál.
-- Hay schemes con `.xcconfig` por entorno. Después de `pod install` se versiona `Podfile.lock`.
+- El `Podfile` fija la versión mínima de iOS (15.1). `use_frameworks!` solo se usa si un SDK lo exige, y se documenta cuál:
+  hoy va con enlace **dinámico** porque React Native Firebase 27 trae Firebase por Swift Package Manager
+  y el enlace estático duplica símbolos. El `post_install` sube a 15.1 los pods que piden menos (Xcode 27
+  los rechaza) y añade a `react-native-image-picker` los frameworks que su podspec no declara. Ver
+  [`IOS-MAC.md`](IOS-MAC.md), paso 3.
+- Hay schemes con `.xcconfig` por entorno. Después de `pod install` se versionan `Podfile.lock`, `Gemfile.lock` y los `Package.resolved` de SPM.
+- Estado (2026-12-04): compila y arranca en el simulador. Pendiente: firma con el Team ID de la S.A.S.,
+  IPA para TestFlight, push y Google Sign-In en iOS.
 - Los permisos van en `Info.plist`, con textos en español. Las capabilities se declaran explícitamente.
 
 ## 12. Integrar un SDK nativo

@@ -8,11 +8,12 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+# React Native Firebase 27 trae Firebase por Swift Package Manager (Firebase dejó CocoaPods)
+# y exige frameworks dinámicos: con enlace estático cada pod embebe su copia y el enlazado
+# falla por símbolos duplicados. Ver https://rnfirebase.io/ios-spm
+linkage = ENV['USE_FRAMEWORKS'] || 'dynamic'
+Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+use_frameworks! :linkage => linkage.to_sym
 
 target 'InglesConSebas' do
   config = use_native_modules!
@@ -30,5 +31,29 @@ target 'InglesConSebas' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode 27 rechaza targets por debajo de iOS 15 y varios pods (GoogleSignIn, AppAuth,
+    # Promises, image-picker…) aún declaran 9–12: se suben al mínimo de la app.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        actual = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if actual.nil? || Gem::Version.new(actual) < Gem::Version.new(min_ios_version_supported)
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+
+      # Como framework dinámico, react-native-image-picker enlaza solo y su podspec no declara
+      # los frameworks de los UTType (kUTTypeImage, UTTypeImage…), que el SDK de iOS 27 ya no
+      # arrastra por UIKit.
+      next unless target.name == 'react-native-image-picker'
+
+      target.build_configurations.each do |build_config|
+        flags = build_config.build_settings['OTHER_LDFLAGS'] || ['$(inherited)']
+        flags = [flags] if flags.is_a?(String)
+        build_config.build_settings['OTHER_LDFLAGS'] = flags + [
+          '-framework', 'MobileCoreServices', '-framework', 'UniformTypeIdentifiers'
+        ]
+      end
+    end
   end
 end
