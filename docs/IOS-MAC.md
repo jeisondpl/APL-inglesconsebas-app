@@ -23,14 +23,18 @@ iOS (splash, fuentes, `SceneDelegate`, permisos de `Info.plist`) están escritos
 - **Backend**: la app va contra la copia de Leap en el VPS, `https://api-sebas.alojateconlivic.com/api`.
   No usar producción (Hostinger de Sebas). Ahí corre el seed de prueba: `yggodguz`/`2905` (admin),
   `meli`/`1111` (profe), `ana`/`1234` (estudiante).
-- **Cuenta de Apple**: se eligió la **ruta A (TestFlight con la cuenta de la S.A.S.)**. Falta confirmar
-  que la cuenta Apple Developer de INGLÉS CON SEBAS S.A.S. está activa (tarjeta APP-01 del tablero #4,
-  pendiente el 30-nov) y conseguir su Team ID. Hasta entonces no se puede firmar (paso 5).
+- **Cuenta de Apple**: se eligió la **ruta A (TestFlight con la cuenta de la S.A.S.)**.
+  - La cuenta Apple Developer de INGLES CON SEBAS SAS (Organization) está activa desde el 2026-12-22,
+    con Team ID `K3W898VH8X`. Jeison es miembro del equipo desde el 2026-12-29.
+  - Ya están registrados el App ID `com.inglesconsebas.app` (con Push Notifications) y la app
+    «Inglés con Sebas» en App Store Connect (SKU `inglesconsebas-app`, español de México).
+  - `DEVELOPMENT_TEAM` y la firma automática ya están en el proyecto.
 - **Por revisar del paso 4**: login contra el VPS y sesión tras reabrir (Keychain), Face ID, chat con
   foto y nota de voz, animaciones del teclado del PIN y tema oscuro. Ya visto: arranca, el splash se
   oculta al cargar la navegación, las fuentes Nohemi y DM Sans cargan y el onboarding se ve bien.
-- **Push en iOS**: no hay `GoogleService-Info.plist` ni clave APNs. La app arranca igual, sin push
-  (`FirebasePushAdapter` responde `no_disponible`). La primera build va sin push.
+- **Push en iOS**: configurado el 2026-12-29: clave APNs en Firebase, entitlements, Background Modes
+  y `FirebaseApp.configure()`. Solo funciona si `ios/GoogleService-Info.plist` está en el disco (está
+  ignorado por git); sin él la app arranca igual, sin push. Ver `docs/NOTIFICACIONES.md`.
 - **Google Sign-In**: sin client IDs el botón no aparece. No hay nada que hacer para la primera build.
 
 ## Paso 0 · Preguntar al usuario con qué cuenta de Apple se firma
@@ -177,9 +181,9 @@ xcodebuild -exportArchive -archivePath build/InglesConSebas.xcarchive \
 
 ## Después (no bloquea la primera IPA)
 
-- **Push en iOS**: app iOS en Firebase → `ios/GoogleService-Info.plist` (ignorado por git); capacidades
-  Push Notifications y Background Modes › Remote notifications; clave APNs `.p8` subida a Firebase;
-  `FirebaseApp.configure()` en `AppDelegate.swift` solo si existe el plist, para que sin él siga
-  arrancando. Ver `docs/NOTIFICACIONES.md`.
+- **Push en iOS**: hecho el 2026-12-29 (ver arriba). Falta probarlo en un iPhone real: el simulador
+  no recibe push de APNs por FCM.
 - **Google Sign-In**: `GOOGLE_IOS_CLIENT_ID` y su URL scheme (el client ID invertido) en `Info.plist`.
+  El `GoogleService-Info.plist` actual no trae `CLIENT_ID`: primero hay que crear el cliente OAuth de
+  iOS en Google Cloud (proyecto `ingles-con-sebas-platform`) y volver a bajar el plist.
 - **CI**: un workflow en `macos-latest` que suba a TestFlight, como `android-distribuir.yml`.

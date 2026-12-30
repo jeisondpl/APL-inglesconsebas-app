@@ -38,6 +38,7 @@
 		8EBE66304CE84B73BB640775 /* Nohemi-Medium.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Nohemi-Medium.otf"; path = "../assets/fuentes/Nohemi-Medium.otf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F1B0C0102E00000000A1B2C3 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = InglesConSebas/Colors.xcassets; sourceTree = "<group>"; };
+		F1B0C0202E00000000A1B2C3 /* InglesConSebas.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = InglesConSebas.entitlements; path = InglesConSebas/InglesConSebas.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -61,6 +62,7 @@
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
+				F1B0C0202E00000000A1B2C3 /* InglesConSebas.entitlements */,
 				81AB9BB72411601600AC10FF /* BootSplash.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 			);
@@ -138,6 +140,7 @@
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
+				F1B0C0302E00000000A1B2C3 /* [Firebase] Copiar GoogleService-Info.plist */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
 				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
@@ -211,6 +214,21 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		F1B0C0302E00000000A1B2C3 /* [Firebase] Copiar GoogleService-Info.plist */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[Firebase] Copiar GoogleService-Info.plist";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Push (F2-03): ios/GoogleService-Info.plist está ignorado por git. Si existe se copia al\n# paquete de la app; si no, la app compila y arranca sin push (AppDelegate no configura Firebase).\nset -eu\norigen=\"${PROJECT_DIR}/GoogleService-Info.plist\"\ndestino=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist\"\nif [ -f \"${origen}\" ]; then\n  cp \"${origen}\" \"${destino}\"\n  echo \"GoogleService-Info.plist copiado: push activo\"\nelse\n  rm -f \"${destino}\"\n  echo \"Sin ios/GoogleService-Info.plist: la app compila sin push\"\nfi\n";
+		};
 		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -358,7 +376,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_EXPLICIT_MODULES = NO;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = InglesConSebas/InglesConSebas.entitlements;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = K3W898VH8X;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = InglesConSebas/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
@@ -391,7 +412,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_EXPLICIT_MODULES = NO;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = InglesConSebas/InglesConSebas.entitlements;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = K3W898VH8X;
 				INFOPLIST_FILE = InglesConSebas/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (

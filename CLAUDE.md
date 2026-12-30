@@ -171,6 +171,11 @@ Ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
   rechaza) y enlaza `MobileCoreServices` y `UniformTypeIdentifiers` en `react-native-image-picker`.
 - En Xcode 27 el simulador se llama **DeviceHub**. Ruby y CocoaPods van con `bundle exec` (Ruby de
   Homebrew); `Gemfile.lock`, `Podfile.lock` y los `Package.resolved` se versionan.
+- **Firma y push (2026-12-29)**:
+  - Equipo `K3W898VH8X` (INGLES CON SEBAS SAS) con firma automática en el proyecto. App ID y app de
+    App Store Connect creados.
+  - Push configurado: entitlements, Background Modes, clave APNs en Firebase y `FirebaseApp.configure()`
+    solo si existe `ios/GoogleService-Info.plist` (ignorado por git). Ver `docs/NOTIFICACIONES.md`.
 - **Pendiente**: revisar en iOS login y Keychain, Face ID, chat con foto y nota de voz, animaciones y
-  tema oscuro; firmar con la cuenta Apple Developer de la S.A.S. (Team ID) y subir la IPA a TestFlight;
-  push en iOS (`GoogleService-Info.plist`, APNs) y Google Sign-In en iOS (`GOOGLE_IOS_CLIENT_ID`).
+  tema oscuro; subir la IPA a TestFlight; probar el push en un iPhone real; Google Sign-In en iOS
+  (`GOOGLE_IOS_CLIENT_ID`; el plist aún no trae `CLIENT_ID`).
